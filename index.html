@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Preview Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin-top: 30px;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #24292e, #2d333b);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .input-section {
+            padding: 25px;
+            background-color: #f6f8fa;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        
+        .input-group {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e1e4e8;
+            border-radius: 8px 0 0 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #0366d6;
+        }
+        
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #269f42;
+        }
+        
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .example-btn {
+            background: #e9ecf7;
+            color: #0366d6;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .example-btn:hover {
+            background: #dce1f5;
+            transform: translateY(-2px);
+        }
+        
+        .preview-section {
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .preview-container {
+            border: 1px solid #e1e4e8;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+            position: relative;
+            height: 500px;
+            background: white;
+        }
+        
+        .browser-bar {
+            background: #f6f8fa;
+            border-bottom: 1px solid #e1e4e8;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .browser-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .browser-control {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .control-close { background: #ff5f56; }
+        .control-minimize { background: #ffbd2e; }
+        .control-expand { background: #27c93f; }
+        
+        .browser-url {
+            flex: 1;
+            background: white;
+            margin: 0 15px;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #586069;
+            text-align: left;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .preview-content {
+            height: calc(100% - 40px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #586069;
+        }
+        
+        .preview-content i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #6a737d;
+        }
+        
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #0366d6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            color: #cb2431;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #ffebef;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .hint {
+            margin-top: 15px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        footer {
+            margin-top: 30px;
+            color: white;
+            text-align: center;
+            opacity: 0.8;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            background: #f6f8fa;
+            border-right: 1px solid #e1e4e8;
+        }
+        
+        .tab.active {
+            background: white;
+            border-bottom: 2px solid #f9826c;
+            font-weight: 600;
+        }
+        
+        .mobile-preview {
+            display: none;
+            width: 320px;
+            height: 500px;
+            border: 10px solid #333;
+            border-radius: 25px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+            }
+            
+            input {
+                border-radius: 8px;
+                margin-bottom: 10px;
+            }
+            
+            button {
+                border-radius: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>GitHub Preview Generator</h1>
+            <p class="description">Preview GitHub repositories and profiles</p>
+        </header>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <input type="text" id="url-input" placeholder="Enter GitHub URL (e.g., https://github.com/octocat)">
+                <button id="generate-btn">Generate Preview</button>
+            </div>
+            
+            <div class="examples">
+                <p>Try these examples:</p>
+                <button class="example-btn" data-url="https://github.com">GitHub Home</button>
+                <button class="example-btn" data-url="https://github.com/octocat">Octocat Profile</button>
+                <button class="example-btn" data-url="https://github.com/torvalds/linux">Linux Repository</button>
+                <button class="example-btn" data-url="https://github.com/microsoft/vscode">VS Code Repository</button>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="desktop">Desktop Preview</div>
+            <div class="tab" data-tab="info">Information</div>
+        </div>
+        
+        <div class="preview-section">
+            <div class="preview-container" id="desktop-preview">
+                <div class="browser-bar">
+                    <div class="browser-controls">
+                        <div class="browser-control control-close"></div>
+                        <div class="browser-control control-minimize"></div>
+                        <div class="browser-control control-expand"></div>
+                    </div>
+                    <div class="browser-url" id="current-url">https://github.com</div>
+                    <div class="browser-actions">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                </div>
+                <div class="preview-content">
+                    <div class="loader" id="loader"></div>
+                    <i class="fab fa-github" id="github-icon"></i>
+                    <h2>GitHub Preview Generator</h2>
+                    <p>Enter a GitHub URL above to generate a preview</p>
+                    <p class="hint">Note: For security reasons, we can't embed actual GitHub pages, but we can show information about them.</p>
+                </div>
+            </div>
+            
+            <div class="preview-container" id="info-preview" style="display: none;">
+                <div class="preview-content">
+                    <i class="fas fa-info-circle" style="font-size: 48px; margin-bottom: 20px;"></i>
+                    <h2>GitHub Repository Information</h2>
+                    <div id="repo-info" style="text-align: left; width: 100%; padding: 20px;">
+                        <p><strong>Repository:</strong> <span id="info-name">-</span></p>
+                        <p><strong>Owner:</strong> <span id="info-owner">-</span></p>
+                        <p><strong>Description:</strong> <span id="info-desc">-</span></p>
+                        <p><strong>Stars:</strong> <span id="info-stars">-</span></p>
+                        <p><strong>Forks:</strong> <span id="info-forks">-</span></p>
+                        <p><strong>Language:</strong> <span id="info-lang">-</span></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="error-message" id="error-message">
+                Unable to load information for this GitHub repository. Please check the URL and try again.
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>GitHub Preview Generator &copy; 2023 | This is a demonstration tool and not affiliated with GitHub</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlInput = document.getElementById('url-input');
+            const generateBtn = document.getElementById('generate-btn');
+            const loader = document.getElementById('loader');
+            const errorMessage = document.getElementById('error-message');
+            const exampleButtons = document.querySelectorAll('.example-btn');
+            const tabs = document.querySelectorAll('.tab');
+            const desktopPreview = document.getElementById('desktop-preview');
+            const infoPreview = document.getElementById('info-preview');
+            const currentUrl = document.getElementById('current-url');
+            const githubIcon = document.getElementById('github-icon');
+            
+            // Mock data for demonstration
+            const mockData = {
+                'https://github.com': {
+                    name: 'GitHub',
+                    owner: 'GitHub',
+                    description: 'How people build software',
+                    stars: '∞',
+                    forks: '∞',
+                    language: 'Code'
+                },
+                'https://github.com/octocat': {
+                    name: 'octocat',
+                    owner: 'The Octocat',
+                    description: 'GitHub mascot',
+                    stars: '1,337',
+                    forks: '42',
+                    language: 'Mystery'
+                },
+                'https://github.com/torvalds/linux': {
+                    name: 'linux',
+                    owner: 'Linus Torvalds',
+                    description: 'Linux kernel source tree',
+                    stars: '159k',
+                    forks: '53.2k',
+                    language: 'C'
+                },
+                'https://github.com/microsoft/vscode': {
+                    name: 'vscode',
+                    owner: 'Microsoft',
+                    description: 'Visual Studio Code',
+                    stars: '150k',
+                    forks: '26.7k',
+                    language: 'TypeScript'
+                }
+            };
+            
+            // Function to generate preview
+            function generatePreview(url) {
+                // Show loader
+                loader.style.display = 'block';
+                githubIcon.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                // Validate URL
+                if (!isValidGitHubUrl(url)) {
+                    showError('Please enter a valid GitHub URL (e.g., https://github.com/username/repo)');
+                    return;
+                }
+                
+                // Update browser URL
+                currentUrl.textContent = url;
+                
+                // Simulate loading
+                setTimeout(function() {
+                    loader.style.display = 'none';
+                    githubIcon.style.display = 'block';
+                    
+                    // Show info based on URL
+                    if (mockData[url]) {
+                        const data = mockData[url];
+                        document.getElementById('info-name').textContent = data.name;
+                        document.getElementById('info-owner').textContent = data.owner;
+                        document.getElementById('info-desc').textContent = data.description;
+                        document.getElementById('info-stars').textContent = data.stars;
+                        document.getElementById('info-forks').textContent = data.forks;
+                        document.getElementById('info-lang').textContent = data.language;
+                    } else {
+                        // Default data for unknown URLs
+                        document.getElementById('info-name').textContent = url.split('/').pop();
+                        document.getElementById('info-owner').textContent = url.split('/')[3];
+                        document.getElementById('info-desc').textContent = 'A GitHub repository';
+                        document.getElementById('info-stars').textContent = '100';
+                        document.getElementById('info-forks').textContent = '25';
+                        document.getElementById('info-lang').textContent = 'JavaScript';
+                    }
+                    
+                    // Show success message
+                    const previewContent = document.querySelector('.preview-content');
+                    previewContent.innerHTML = `
+                        <i class="fab fa-github"></i>
+                        <h2>Preview Generated Successfully!</h2>
+                        <p>Viewing information for: ${url}</p>
+                        <p class="hint">Switch to the Information tab for details</p>
+                    `;
+                }, 1500);
+            }
+            
+            // Function to validate GitHub URL
+            function isValidGitHubUrl(string) {
+                try {
+                    const url = new URL(string);
+                    return url.hostname === 'github.com' && 
+                          (string === 'https://github.com' || string.split('/').length >= 5);
+                } catch (_) {
+                    return false;
+                }
+            }
+            
+            // Function to show error
+            function showError(message) {
+                loader.style.display = 'none';
+                githubIcon.style.display = 'block';
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+            
+            // Event listener for generate button
+            generateBtn.addEventListener('click', function() {
+                const url = urlInput.value.trim();
+                if (url) {
+                    generatePreview(url);
+                } else {
+                    showError('Please enter a GitHub URL');
+                }
+            });
+            
+            // Event listeners for example buttons
+            exampleButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const url = this.getAttribute('data-url');
+                    urlInput.value = url;
+                    generatePreview(url);
+                });
+            });
+            
+            // Tab switching
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show appropriate preview
+                    if (tabName === 'desktop') {
+                        desktopPreview.style.display = 'block';
+                        infoPreview.style.display = 'none';
+                    } else {
+                        desktopPreview.style.display = 'none';
+                        infoPreview.style.display = 'block';
+                    }
+                });
+            });
+            
+            // Initialize with GitHub
+            urlInput.value = 'https://github.com';
+            generatePreview('https://github.com');
+        });
+    </script>
+</body>
+</html>
